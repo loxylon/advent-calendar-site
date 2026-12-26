@@ -136,15 +136,31 @@ const project=JSON.parse($('data').textContent);
 const local=location.protocol==='file:';
 const author=!project?.finished;
 const editable=author && local;
-const today=()=>{
+const days=project?.days ?? Array.from({length:15},()=>({text:'',photos:[]}));
+// Count local calendar days even across daylight saving changes.
+function today(){
  const d=new Date();
- return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-};
-const days=project?.days ?? Array.from({length:15},(_,i)=>({
- date:today().slice(0,4)+'-12-'+(17+i),text:'',photos:[]
-}));
-const format=(date,options)=>new Date(date+'T12:00:00').toLocaleDateString('ru-RU',options);
-const full=date=>format(date,{day:'numeric',month:'long',year:'numeric'});
+ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+}
+let temporary=false;
+function firstDay(){
+ if(author)return null;
+ if(Number.isInteger(project.start))return project.start;
+ const key='advent-start:'+project.id;
+ const now=today();
+ try{
+  const saved=localStorage.getItem(key);
+  if(saved!==null && saved!=='' && Number.isInteger(Number(saved)))return Number(saved);
+  localStorage.setItem(key,String(now));
+ }catch{
+  temporary=true;
+ }
+ return now;
+}
+const start=firstDay();
+function available(day){
+ return author?1:Math.max(1,Math.min(days.length,day-start+1));
+}
 const lock='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="7" width="11" height="8" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg>';
 const popup=$('popup'),content=$('content');
 let editing=false,dirty=false,lastDay;
@@ -157,11 +173,19 @@ function draw(){
  if(!local) $('download').lastChild.textContent='Скачать редактор';
  $('hint').textContent=editing?'Выберите окошко · Заполнено '+days.filter(filled).length+' из 15 · Скачайте копию до закрытия вкладки':
  author&&!local?'Скачайте редактор и откройте HTML-файл на своём устройстве.':
- 'Окошки открываются в полночь по местному времени'+(dirty?' · Есть несохранённые изменения':'');
+ author?'Предпросмотр первого дня · Отсчёт начнётся при открытии готового сайта'+(dirty?' · Есть несохранённые изменения':''):
+ available(lastDay)===days.length?'Все окошки открыты!':
+ 'День '+available(lastDay)+' из '+days.length+' · Следующее окошко откроется в полночь';
+ if(temporary){
+  const keep=document.createElement('button');
+  keep.textContent='Скачать копию с датой старта';
+  keep.onclick=()=>save(true,start);
+  $('hint').append(document.createElement('br'),'Браузер не запомнит старт. Скачайте копию и открывайте её в следующие дни. ',keep);
+ }
  $('grid').replaceChildren();
  days.forEach((d,i)=>{
   const button=document.createElement('button');
-  const locked=!editing&&d.date>lastDay;
+  const locked=!editing&&i>=available(lastDay);
   button.className='window';
   const title="День "+(i+1)+(locked?' · Закрыто':'');
   button.setAttribute('aria-label',title);
@@ -184,11 +208,11 @@ $('edit').onclick=()=>{editing=!editing;draw()};
 function openDay(i){
  const d=days[i];
  if(editing)return editor(i);
- if(d.date>today())return show('Пока закрыто','<p>Окошко откроется '+full(d.date)+' в 00:00 по местному времени.</p>');
- show(full(d.date),'<p class="message"></p>');
+ if(i>=available(today()))return show('Пока закрыто','<p>Окошко откроется в начале дня № '+(i+1)+' по местному времени.</p>');
+ show('День '+(i+1),'<p class="message"></p>');
  content.firstChild.textContent=filled(d)?d.text:'В этом окошке пока нет сюрприза.';
  for(const src of d.photos){
-  const img=new Image();img.src=src;img.className='gift';img.alt='Фото к '+full(d.date);content.append(img);
+  const img=new Image();img.src=src;img.className='gift';img.alt='Фото дня № '+(i+1);content.append(img);
  }
 }
 async function photo(file){
@@ -208,8 +232,6 @@ async function photo(file){
 function editor(i){
  const d=days[i],photos=[...d.photos];
  show('Окошко № '+(i+1),`
- <label for="date">Дата открытия</label>
- <input type="date" id="date" required min="0001-01-01" max="9999-12-31">
  <label for="text">Послание</label>
  <textarea id="text" rows="5" autocomplete="off" spellcheck="false" placeholder="Напишите что-нибудь тёплое…"></textarea>
  <div id="photos"></div>
@@ -217,7 +239,6 @@ function editor(i){
  <p class="note">Фото и текст остаются в этой вкладке. Чтобы сохранить их на устройстве, скачайте копию календаря.</p>
  <p role="alert" id="error"></p>
  <div class="row"><button class="primary" id="apply">Применить</button><button class="secondary" id="cancel">Отмена</button></div>`);
- $('date').value=d.date;
  $('text').value=d.text;
  function render(){
   $('photos').replaceChildren();
@@ -244,24 +265,18 @@ function editor(i){
  };
  $('cancel').onclick=()=>popup.close();
  apply.onclick=()=>{
-  if(!$('date').reportValidity())return;
-  const date=$('date').value;
-  const duplicate=days.findIndex((item,j)=>j!==i&&item.date===date);
-  if(duplicate>=0){
-   error.textContent='Эта дата уже выбрана для окошка № '+(duplicate+1)+'. Выберите другую дату.';
-   return;
-  }
-  days[i]={date,text:$('text').value.trim(),photos};
+  days[i]={text:$('text').value.trim(),photos};
   dirty=true;popup.close();draw();
  };
 }
 // Serialize a clean template, never the live dialog or the current preview.
-function save(finished){
+function save(finished,fixedStart){
+ const id=finished?Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'):undefined;
  const copy=original.cloneNode(true);
- copy.querySelector('#data').textContent=JSON.stringify({finished,days}).replaceAll('<','\\u003c');
+ copy.querySelector('#data').textContent=JSON.stringify({finished,days,id,start:fixedStart}).replaceAll('<','\\u003c');
  const blob=new Blob(['<!doctype html>\n',copy.outerHTML],{type:'text/html;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download=finished?'advent.html':'advent-editor.html';
+ a.href=url;a.download=fixedStart!==undefined?'advent-start.html':finished?'advent.html':'advent-editor.html';
  document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),60000);
  if(!finished)dirty=false;
@@ -274,7 +289,7 @@ $('download').onclick=()=>{
  <button id="draft" class="primary">Копия для редактирования</button>
  <p class="note">Откройте эту копию, чтобы продолжить работу позже.</p>
  <button id="final" class="primary">Готовый сайт</button>
- <p class="note">Без кнопок редактора. Даты проверяются по часам устройства. Содержимое можно прочитать в коде файла.</p>
+ <p class="note">День 1 начнётся при первом открытии готового файла. Браузер запомнит только день старта. Открывайте тот же файл в том же браузере. Содержимое можно прочитать в коде файла.</p>
  <p class="note">Храните обе копии в локальной папке без облачной синхронизации.</p>`);
  $('draft').onclick=()=>save(false);
  $('final').onclick=()=>save(true);
