@@ -133,7 +133,8 @@ ${[1,-1].map(k=>`<g transform="translate(${k===1?0:800} 0) scale(${k} 1)">
 <ellipse cx="57" cy="593" rx="57" ry="9" fill="#fff7e9"/></g>`).join('')}`;
 
 const project=JSON.parse($('data').textContent);
-const local=location.protocol==='file:';
+// Android file managers commonly share local downloads through content URIs.
+const local=['file:', 'content:'].includes(location.protocol);
 const author=!project?.finished;
 const editable=author && local;
 const days=project?.days ?? Array.from({length:15},()=>({text:'',photos:[]}));
