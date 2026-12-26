@@ -30,13 +30,12 @@ h1{font-weight:500;font-size:clamp(31px,min(6vw,7vh),72px);line-height:1.12;lett
 #house{position:relative;width:min(98%,max(585px,96svh),920px);margin:0 auto;aspect-ratio:800/620;container-type:inline-size}
 #cottage{width:100%;height:100%}
 #grid{position:absolute;inset:33% 15% 10%;display:grid;grid-template-columns:repeat(5,1fr);gap:3.7% 4.5%}
-.window{position:relative;padding:0;background:linear-gradient(90deg,#ffffff10,transparent 50%,#0002),var(--paint);border:.55cqw solid #ffedc5;border-radius:50% 50% 8% 8% / 39% 39% 6% 6%;color:#fff0c7;box-shadow:0 .7cqw 0 #70331d,0 0 0 .4cqw #8b4427,inset 0 0 0 .55cqw #0002;flex-direction:column;gap:0;transition:transform .2s}
+.window{position:relative;padding:0;background:linear-gradient(90deg,#ffffff10,transparent 50%,#0002),#17544d;border:.55cqw solid #ffedc5;border-radius:50% 50% 8% 8% / 39% 39% 6% 6%;color:#fff0c7;box-shadow:0 .7cqw 0 #70331d,0 0 0 .4cqw #8b4427,inset 0 0 0 .55cqw #0002;flex-direction:column;gap:0;transition:transform .2s}
 .window:before{content:'';position:absolute;inset:.85cqw;border:1px dashed #ffedbf88;border-radius:inherit}
 .window:after{content:'';position:absolute;width:116%;height:9%;bottom:-6%;border-radius:80% 35% 30% 50%;background:#fff5dc;box-shadow:0 .42cqw #d2a071}
 .window:hover,.window:focus-visible{transform:translateY(-.5cqw)}
 .window b{font: bold 4.6cqw/1 Georgia,serif}
 .window svg{width:1.85cqw;height:1.85cqw;margin-bottom:.25cqw}
-.window.ready{background:radial-gradient(#fff2ac,#ffb447);color:#743518;box-shadow:0 0 3cqw #ffc45d,inset 0 0 1cqw #be5726}
 .filled{position:absolute;top:0;right:0;background:#fff3d0;color:#176355;width:2.8cqw;height:2.8cqw;border-radius:50%;font-size:2cqw}
 footer{background:#d7ebeb;color:#26505a;padding:6px 14px 20px;text-align:center;font-size:14px}
 dialog{width:min(92%,470px);max-height:90svh;border:none;background:#fff7e5;color:#173d40;padding:30px;border-radius:24px;box-shadow:0 20px 80px #0005;overflow-wrap:anywhere}
@@ -151,7 +150,6 @@ const days=project?.days ?? Array.from({length:15},(_,i)=>({
 const format=(date,options)=>new Date(date+'T12:00:00').toLocaleDateString('ru-RU',options);
 const full=date=>format(date,{day:'numeric',month:'long',year:'numeric'});
 const lock='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="7" width="11" height="8" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg>';
-const colors=['#17544d','#aa342b','#23485a','#b8382e','#19584e','#ad382b','#25475a','#1b5c50','#25475a','#af392c','#1a564f','#af382e','#25485a','#ac372d','#19554b'];
 const popup=$('popup'),content=$('content');
 let editing=false,dirty=false,lastDay;
 const filled=d=>Boolean(d.text||d.photos.length);
@@ -170,8 +168,7 @@ function draw(){
  days.forEach((d,i)=>{
   const button=document.createElement('button');
   const locked=!editing&&d.date>lastDay;
-  button.className='window'+(!editing&&!locked?' ready':'');
-  button.style.setProperty('--paint',colors[i]);
+  button.className='window';
   const title="День "+(i+1)+(locked?' · Закрыто':'');
   button.setAttribute('aria-label',title);
   button.title=title;
