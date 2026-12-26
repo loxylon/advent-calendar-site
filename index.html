@@ -209,7 +209,13 @@ $('edit').onclick=()=>{editing=!editing;draw()};
 function openDay(i){
  const d=days[i];
  if(editing)return editor(i);
- if(i>=available(today()))return show('Пока закрыто','<p>Окошко откроется в начале дня № '+(i+1)+' по местному времени.</p>');
+ const day=today();
+ if(i>=available(day)){
+  const opening=new Date(((start??day)+i)*86400000);
+  const date=opening.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+  const intro=author?'Если начать сегодня, окошко':'Окошко';
+  return show('Пока закрыто','<p>'+intro+' № '+(i+1)+' откроется <strong>'+date+' в 00:00</strong> по местному времени.</p>');
+ }
  show('День '+(i+1),'<p class="message"></p>');
  content.firstChild.textContent=filled(d)?d.text:'В этом окошке пока нет сюрприза.';
  for(const src of d.photos){
