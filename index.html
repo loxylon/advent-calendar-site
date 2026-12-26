@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Пряничный домик · Адвент-календарь</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#fff4da;font:16px system-ui,sans-serif;background:#09283b}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 80%,#60999c,#174856 52%,#09283b 95%);position:relative;isolation:isolate;display:flex;flex-direction:column}
+button,input,textarea{font:inherit}
+button,.upload{cursor:pointer;border:none;border-radius:30px;color:#163d44;background:#ffedc7;padding:11px 19px;font-weight:650;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.upload:hover{filter:brightness(1.12)}
+button:focus-visible,.upload:focus-within{outline:3px solid #ecaa3d;outline-offset:3px}
+button:disabled{opacity:.6;cursor:wait}
+svg{display:block;pointer-events:none}
+#sky,#forest{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:hidden}
+#sky{background:linear-gradient(transparent 88%,#acd3d7 88%);background-size:100% 110%}
+#forest{top:auto;height:min(78vh,760px)}
+header,.actions,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;padding:18px 4%;min-height:72px}
+.brand{display:flex;align-items:center;gap:10px;font:bold 19px Georgia,serif}
+.outline{border:1px solid #bdd9d477;color:inherit;background:#103744}
+main{text-align:center;margin:auto 0 0;padding-top:8px}
+h1,h2{font-family:Georgia,'Times New Roman',serif;margin:0;text-wrap:balance}
+h1{font-weight:500;font-size:clamp(31px,min(6vw,7vh),72px);line-height:1.12;letter-spacing:-.03em;text-shadow:0 3px 12px #082435}
+#range{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#ffda94;margin:12px 0 0;font-weight:600}
+#range:before,#range:after{content:'✦';margin:0 14px}
+#house{position:relative;width:min(98%,max(585px,96svh),920px);margin:0 auto;aspect-ratio:800/620;container-type:inline-size}
+#cottage{width:100%;height:100%}
+#grid{position:absolute;inset:33% 15% 10%;display:grid;grid-template-columns:repeat(5,1fr);gap:3.7% 4.5%}
+.window{position:relative;padding:0;background:linear-gradient(90deg,#ffffff10,transparent 50%,#0002),var(--paint);border:.55cqw solid #ffedc5;border-radius:50% 50% 8% 8% / 39% 39% 6% 6%;color:#fff0c7;box-shadow:0 .7cqw 0 #70331d,0 0 0 .4cqw #8b4427,inset 0 0 0 .55cqw #0002;flex-direction:column;gap:0;transition:transform .2s}
+.window:before{content:'';position:absolute;inset:.85cqw;border:1px dashed #ffedbf88;border-radius:inherit}
+.window:after{content:'';position:absolute;width:116%;height:9%;bottom:-6%;border-radius:80% 35% 30% 50%;background:#fff5dc;box-shadow:0 .42cqw #d2a071}
+.window:hover,.window:focus-visible{transform:translateY(-.5cqw)}
+.window b{font: bold 4.6cqw/1 Georgia,serif}
+.window small{font-size:1.45cqw;text-transform:uppercase;letter-spacing:.08em}
+.window svg{width:1.85cqw;height:1.85cqw;margin-bottom:.25cqw}
+.window.ready{background:radial-gradient(#fff2ac,#ffb447);color:#743518;box-shadow:0 0 3cqw #ffc45d,inset 0 0 1cqw #be5726}
+.filled{position:absolute;top:0;right:0;background:#fff3d0;color:#176355;width:2.8cqw;height:2.8cqw;border-radius:50%;font-size:2cqw}
+footer{background:#d7ebeb;color:#26505a;padding:6px 14px 20px;text-align:center;font-size:14px}
+dialog{width:min(92%,470px);max-height:90svh;border:none;background:#fff7e5;color:#173d40;padding:30px;border-radius:24px;box-shadow:0 20px 80px #0005;overflow-wrap:anywhere}
+dialog::backdrop{background:#061f2fba;backdrop-filter:blur(4px)}
+h2{font-size:28px;padding-right:26px}
+.close{position:absolute;right:14px;top:14px;background:transparent;font-size:24px;padding:0;width:35px;height:35px}
+p{line-height:1.5}
+label{font-weight:600;font-size:14px;display:block;margin:16px 0 6px}
+input,textarea{color:inherit;width:100%;padding:10px;border:1px solid #cdbb99;background:#fffdf7;border-radius:10px;resize:vertical}
+.primary{background:#17615a;color:white}
+.secondary,.upload{background:#efe2c6}
+dialog .row{margin-top:18px}
+#photos img,.gift{width:100%;border-radius:14px;margin-top:12px}
+#photos img{max-height:190px;object-fit:contain;background:#ecdfc5}
+#photos button{padding:6px 10px}
+.note{font-size:14px;color:#486362}
+.message{white-space:pre-wrap;font:20px/1.5 Georgia,serif}
+#error{color:#a22b20}
+[hidden]{display:none!important}
+@media(max-width:660px){
+header{justify-content:center;padding:16px 8px;gap:14px}
+header button{font-size:13px;padding:10px 14px}
+main{margin:auto 0 0}
+#house{width:100%;aspect-ratio:800/770}
+#range{font-size:11px}
+.window small{font-size:2cqw}.window b{font-size:5.6cqw}.window svg{width:2.5cqw;height:2.5cqw}
+#forest{height:54vh}
+}
+</style>
+<body>
+<svg id="sky" aria-hidden="true"></svg>
+<svg id="forest" viewBox="0 0 1600 740" preserveAspectRatio="none" aria-hidden="true"></svg>
+<header>
+<div class="brand"><svg width="32" height="32" viewBox="-16 -16 32 32" stroke="#ffd891" stroke-width="1.6" fill="none"><path id="ice" d="M0 -15V15M-4 -11L0 -7L4 -11M-4 11L0 7L4 11"/><use href="#ice" transform="rotate(60)"/><use href="#ice" transform="rotate(120)"/></svg>Адвент-календарь</div>
+<div class="actions" id="tools" hidden>
+<button class="outline" id="edit"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18l1-5L15 1l4 4L7 17zM12 4l4 4"/></svg><span id="mode">Редактировать</span></button>
+<button id="download"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg>Скачать</button>
+</div>
+</header>
+<main>
+<h1>Пряничный домик</h1>
+<p id="range"></p>
+<div id="house">
+<svg id="cottage" viewBox="0 0 800 620" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div id="grid"></div>
+</div>
+</main>
+<footer id="hint"></footer>
+<dialog id="popup" aria-labelledby="heading"><button class="close" aria-label="Закрыть">×</button><h2 id="heading"></h2><div id="content"></div></dialog>
+<script id="data" type="application/json">null</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const original=document.documentElement.cloneNode(true);
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const star=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" fill="#ffda89" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12"/>`;
+let seed=54;
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+$('sky').innerHTML=repeat(240,i=>`<circle cx="${random()*100}%" cy="${random()*96}%" r="${random()*1.8+.4}" fill="white" opacity="${random()*.7+.2}"/>`)+repeat(24,i=>`<svg x="${random()*98}%" y="${10+random()*70}%">${star(10,12,.45+random()*.5)}</svg>`);
+function pine(x,y,s,c){
+ return `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M-9 0h18v-80h-18z"/>${repeat(5,i=>`<g transform="translate(0 ${-330+i*52}) scale(${.46+i*.15} 1)"><path d="M0 0Q-38 85-115 116Q0 149 115 116Q38 85 0 0"/><path fill="#c2e3e5" d="M0 0Q-42 76-109 107Q-65 109-26 88Q-5 106 32 95Q78 110 110 107Q45 77 0 0"/></g>`)}</g>`;
+}
+$('forest').innerHTML=repeat(26,i=>pine(i*65,695,.55+random()*.65,'#326572'))+
+'<path fill="#a2cace" d="M0 578Q800 765 1600 565V740H0Z"/>'+
+[0,1].map(i=>`<g transform="translate(${1600*i} 0) scale(${1-2*i} 1)">${pine(65,648,1.68,'#0c3745')}${pine(288,682,1.05,'#18505b')}${pine(174,692,.85,'#0a3a43')}</g>`).join('')+
+'<path fill="#d7ebeb" d="M0 626Q230 688 438 674T917 683T1600 624V740H0Z"/>';
+const roof='M36 199 L400 35 L764 199';
+$('cottage').innerHTML=`
+<defs>
+<linearGradient id="cookie" x2="0" y2="1"><stop stop-color="#94411e"/><stop offset=".43" stop-color="#d68740"/><stop offset="1" stop-color="#a75126"/></linearGradient>
+<pattern id="stripes" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="34" height="34" fill="#fff2cf"/><rect width="16" height="34" fill="#bc3b30"/></pattern>
+<pattern id="tiles" width="48" height="24" patternUnits="userSpaceOnUse"><rect width="48" height="24" fill="#aa412a"/><path d="M0 0Q24 39 48 0" stroke="#ef9956" fill="none" stroke-width="4"/></pattern>
+<pattern id="crumb" width="47" height="53" patternUnits="userSpaceOnUse">${repeat(15,()=>`<circle fill="#602009" opacity=".21" cx="${random()*47}" cy="${random()*53}" r="${random()*2}"/>`)}</pattern>
+</defs>
+<ellipse cx="400" cy="588" rx="395" ry="27" fill="#82b2be" opacity=".55"/>
+<rect x="584" y="50" width="66" height="110" rx="8" fill="#a65329" stroke="#71371e" stroke-width="5"/>
+<rect x="575" y="43" width="84" height="25" rx="9" fill="url(#stripes)"/>
+<rect x="570" y="34" width="94" height="17" rx="9" fill="#fff7e2"/>
+<path d="M614 27q-20-14 8-21" stroke="#e1ffff" stroke-width="10" opacity=".4" stroke-linecap="round" fill="none"/>
+<rect x="74" y="180" width="652" height="405" rx="18" fill="url(#cookie)" stroke="#773b23" stroke-width="8"/>
+<rect x="74" y="180" width="652" height="405" fill="url(#crumb)"/>
+${[74,700].map(x=>`<rect x="${x}" y="180" width="26" height="400" rx="12" fill="url(#stripes)"/>`).join('')}
+<path d="${roof}Z" fill="url(#tiles)" stroke="#71331e" stroke-width="22" stroke-linejoin="round"/>
+<path d="${roof}" stroke="#d98945" stroke-width="31" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="${roof}" transform="translate(0 -12)" stroke="#fff5de" stroke-width="22" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+${[1,-1].map(k=>`<g transform="translate(400 35) scale(${k} 1) rotate(24)">${repeat(10,i=>`<path d="M${i*39} -6q19 32 39 0" stroke="#fff5de" stroke-width="6" fill="none"/><circle cx="${i*39+20}" cy="-7" r="6" fill="${i%2?'#b52526':'#28705b'}"/>`)}</g>`).join('')}
+<rect x="40" y="177" width="720" height="16" rx="8" fill="#fff2d4"/>
+${repeat(15,i=>`<path d="M${40+i*48} 185q24 28 48 0" stroke="#fff2d4" stroke-width="7" fill="none"/><circle cx="${64+i*48}" cy="192" r="6" fill="${['#cf3c30','#efaa2f','#156655'][i%3]}"/>`)}
+<circle cx="400" cy="119" r="52" fill="#74341e" stroke="#fff3cf" stroke-width="8"/>
+<circle cx="400" cy="119" r="43" fill="#19554e" stroke="#ffcc68" stroke-width="4" stroke-dasharray="4 5"/>
+<path d="M400 147C329 99 388 83 400 109C414 83 470 99 400 147" fill="#d94635" stroke="#fff3d4" stroke-width="4"/>
+${star(311,140,1.7)}${star(489,140,1.7)}${star(400,22,1.7)}
+${repeat(8,i=>`<g transform="translate(${202+i%4*132} ${317+Math.floor(i/4)*122})">${star(0,0,.76)}</g>`)}
+<rect x="54" y="572" width="692" height="23" rx="12" fill="#fff5da"/>
+${repeat(30,i=>`<circle cx="${64+i*23}" cy="578" r="${7+random()*6}" fill="#fff5da"/>`)}
+${[1,-1].map(k=>`<g transform="translate(${k===1?0:800} 0) scale(${k} 1)">
+<path d="M65 576L34 467q-14-44-42-16q-12 14-2 30" transform="translate(12)" fill="none" stroke="url(#stripes)" stroke-width="19" stroke-linecap="round"/>
+<rect x="14" y="527" width="79" height="62" rx="6" fill="#b43430"/><path d="M53 589v-62q-39-37-36-10q2 11 36 10q38-37 35-10q-1 11-35 10M11 540h85" fill="none" stroke="#f8c054" stroke-width="11"/>
+<ellipse cx="57" cy="593" rx="57" ry="9" fill="#fff7e9"/></g>`).join('')}`;
+
+const project=JSON.parse($('data').textContent);
+const local=location.protocol==='file:';
+const author=!project?.finished;
+const editable=author && local;
+const today=()=>{
+ const d=new Date();
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+};
+const days=project?.days ?? Array.from({length:15},(_,i)=>({
+ date:today().slice(0,4)+'-12-'+(17+i),text:'',photos:[]
+}));
+const format=(date,options)=>new Date(date+'T12:00:00').toLocaleDateString('ru-RU',options);
+const full=date=>format(date,{day:'numeric',month:'long',year:'numeric'});
+const lock='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="7" width="11" height="8" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg>';
+const colors=['#17544d','#aa342b','#23485a','#b8382e','#19584e','#ad382b','#25475a','#1b5c50','#25475a','#af392c','#1a564f','#af382e','#25485a','#ac372d','#19554b'];
+const popup=$('popup'),content=$('content');
+let editing=false,dirty=false,lastDay;
+const filled=d=>Boolean(d.text||d.photos.length);
+function draw(){
+ lastDay=today();
+ $('tools').hidden=!author;
+ $('edit').hidden=!editable;
+ $('mode').textContent=editing?'Готово':'Редактировать';
+ if(!local) $('download').lastChild.textContent='Скачать редактор';
+ const dates=days.map(d=>d.date).sort();
+ $('range').textContent=(dates[0].slice(0,7)===dates[14].slice(0,7)?Number(dates[0].slice(-2)):full(dates[0]))+' — '+full(dates[14]);
+ $('hint').textContent=editing?'Выберите окошко · Заполнено '+days.filter(filled).length+' из 15 · Скачайте копию до закрытия вкладки':
+ author&&!local?'Скачайте редактор и откройте HTML-файл на своём устройстве.':
+ 'Окошки открываются в полночь по местному времени'+(dirty?' · Есть несохранённые изменения':'');
+ $('grid').replaceChildren();
+ days.forEach((d,i)=>{
+  const button=document.createElement('button');
+  const locked=!editing&&d.date>lastDay;
+  button.className='window'+(!editing&&!locked?' ready':'');
+  button.style.setProperty('--paint',colors[i]);
+  const title=full(d.date)+(locked?' · Закрыто':'');
+  button.setAttribute('aria-label',title);
+  button.title=title;
+  button.innerHTML=(locked?lock:'<svg viewBox="0 0 20 24">'+star(10,12,.9)+'</svg>')+
+    '<b>'+Number(d.date.slice(-2))+'</b><small>'+format(d.date,{month:'short'}).replace('.','')+'</small>'+
+    (editing&&filled(d)?'<span class="filled">✓</span>':'');
+  button.onclick=()=>openDay(i);
+  $('grid').append(button);
+ });
+}
+function show(title,markup){
+ $('heading').textContent=title;
+ content.innerHTML=markup;
+ popup.showModal();
+ popup.scrollTop=0;
+}
+popup.querySelector('.close').onclick=()=>popup.close();
+$('edit').onclick=()=>{editing=!editing;draw()};
+function openDay(i){
+ const d=days[i];
+ if(editing)return editor(i);
+ if(d.date>today())return show('Пока закрыто','<p>Окошко откроется '+full(d.date)+' в 00:00 по местному времени.</p>');
+ show(full(d.date),'<p class="message"></p>');
+ content.firstChild.textContent=filled(d)?d.text:'В этом окошке пока нет сюрприза.';
+ for(const src of d.photos){
+  const img=new Image();img.src=src;img.className='gift';img.alt='Фото к '+full(d.date);content.append(img);
+ }
+}
+async function photo(file){
+ const bitmap=await createImageBitmap(file);
+ const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+ canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+ bitmap.close();
+ const src=canvas.toDataURL('image/jpeg',.89);
+ if(!src.startsWith('data:image/jpeg'))throw Error();
+ return src;
+}
+function editor(i){
+ const d=days[i],photos=[...d.photos];
+ show('Окошко № '+(i+1),`
+ <label for="date">Дата открытия</label>
+ <input type="date" id="date" required min="0001-01-01" max="9999-12-31">
+ <label for="text">Послание</label>
+ <textarea id="text" rows="5" autocomplete="off" spellcheck="false" placeholder="Напишите что-нибудь тёплое…"></textarea>
+ <div id="photos"></div>
+ <label class="upload">＋ Добавить фото<input hidden id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+ <p class="note">Фото и текст остаются в этой вкладке. Чтобы сохранить их на устройстве, скачайте копию календаря.</p>
+ <p role="alert" id="error"></p>
+ <div class="row"><button class="primary" id="apply">Применить</button><button class="secondary" id="cancel">Отмена</button></div>`);
+ $('date').value=d.date;
+ $('text').value=d.text;
+ function render(){
+  $('photos').replaceChildren();
+  photos.forEach((src,j)=>{
+   const img=new Image();img.src=src;img.alt='Фото '+(j+1);
+   const remove=document.createElement('button');remove.textContent='Убрать фото';
+   remove.onclick=()=>{photos.splice(j,1);render()};
+   $('photos').append(img,remove);
+  });
+ }
+ render();
+ const files=$('files'),apply=$('apply'),error=$('error');
+ files.onchange=async()=>{
+  files.disabled=apply.disabled=true;
+  error.textContent='Обработка фото…';
+  let failed=false;
+  for(const file of files.files){
+   try{photos.push(await photo(file))}catch{failed=true}
+   if(!files.isConnected)return;
+  }
+  render();files.value='';
+  error.textContent=failed?'Не удалось прочитать фото. Используйте JPEG, PNG или WebP.':'';
+  files.disabled=apply.disabled=false;
+ };
+ $('cancel').onclick=()=>popup.close();
+ apply.onclick=()=>{
+  if(!$('date').reportValidity())return;
+  const date=$('date').value;
+  const duplicate=days.findIndex((item,j)=>j!==i&&item.date===date);
+  if(duplicate>=0){
+   error.textContent='Эта дата уже выбрана для окошка № '+(duplicate+1)+'. Выберите другую дату.';
+   return;
+  }
+  days[i]={date,text:$('text').value.trim(),photos};
+  dirty=true;popup.close();draw();
+ };
+}
+// Serialize a clean template, never the live dialog or the current preview.
+function save(finished){
+ const copy=original.cloneNode(true);
+ copy.querySelector('#data').textContent=JSON.stringify({finished,days}).replaceAll('<','\\u003c');
+ const blob=new Blob(['<!doctype html>\n',copy.outerHTML],{type:'text/html;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=finished?'advent.html':'advent-editor.html';
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ if(!finished)dirty=false;
+ popup.close();draw();
+}
+$('download').onclick=()=>{
+ if(!local)return save(false);
+ show('Скачать календарь',`
+ <p>Заполнено окошек — ${days.filter(filled).length} из 15. Все фото и тексты войдут в один HTML-файл.</p>
+ <button id="draft" class="primary">Копия для редактирования</button>
+ <p class="note">Откройте эту копию, чтобы продолжить работу позже.</p>
+ <button id="final" class="primary">Готовый сайт</button>
+ <p class="note">Без кнопок редактора. Даты проверяются по часам устройства. Содержимое можно прочитать в коде файла.</p>
+ <p class="note">Храните обе копии в локальной папке без облачной синхронизации.</p>`);
+ $('draft').onclick=()=>save(false);
+ $('final').onclick=()=>save(true);
+};
+window.addEventListener('beforeunload',e=>{
+ if(dirty){e.preventDefault();e.returnValue=true}
+});
+function refresh(){if(lastDay!==today())draw()}
+setInterval(refresh,15000);
+document.addEventListener('visibilitychange',refresh);
+draw();
+</script>
+</body>
+</html>
