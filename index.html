@@ -35,7 +35,6 @@ h1{font-weight:500;font-size:clamp(31px,min(6vw,7vh),72px);line-height:1.12;lett
 .window:after{content:'';position:absolute;width:116%;height:9%;bottom:-6%;border-radius:80% 35% 30% 50%;background:#fff5dc;box-shadow:0 .42cqw #d2a071}
 .window:hover,.window:focus-visible{transform:translateY(-.5cqw)}
 .window b{font: bold 4.6cqw/1 Georgia,serif}
-.window small{font-size:1.45cqw;text-transform:uppercase;letter-spacing:.08em}
 .window svg{width:1.85cqw;height:1.85cqw;margin-bottom:.25cqw}
 .window.ready{background:radial-gradient(#fff2ac,#ffb447);color:#743518;box-shadow:0 0 3cqw #ffc45d,inset 0 0 1cqw #be5726}
 .filled{position:absolute;top:0;right:0;background:#fff3d0;color:#176355;width:2.8cqw;height:2.8cqw;border-radius:50%;font-size:2cqw}
@@ -63,7 +62,7 @@ header button{font-size:13px;padding:10px 14px}
 main{margin:auto 0 0}
 #house{width:100%;aspect-ratio:800/770}
 #range{font-size:11px}
-.window small{font-size:2cqw}.window b{font-size:5.6cqw}.window svg{width:2.5cqw;height:2.5cqw}
+.window b{font-size:5.6cqw}.window svg{width:2.5cqw;height:2.5cqw}
 #forest{height:54vh}
 }
 </style>
@@ -173,11 +172,11 @@ function draw(){
   const locked=!editing&&d.date>lastDay;
   button.className='window'+(!editing&&!locked?' ready':'');
   button.style.setProperty('--paint',colors[i]);
-  const title=full(d.date)+(locked?' · Закрыто':'');
+  const title="День "+(i+1)+(locked?' · Закрыто':'');
   button.setAttribute('aria-label',title);
   button.title=title;
   button.innerHTML=(locked?lock:'<svg viewBox="0 0 20 24">'+star(10,12,.9)+'</svg>')+
-    '<b>'+Number(d.date.slice(-2))+'</b><small>'+format(d.date,{month:'short'}).replace('.','')+'</small>'+
+    '<b>'+(i+1)+'</b>'+
     (editing&&filled(d)?'<span class="filled">✓</span>':'');
   button.onclick=()=>openDay(i);
   $('grid').append(button);
