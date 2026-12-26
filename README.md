@@ -1,4 +1,4 @@
-# Пряничный домик
+# Наш пряничный домик
 
 [**Скачать пустой редактор**](https://github.com/loxylon/advent-calendar-site/raw/refs/heads/main/index.html)
 
